@@ -1,0 +1,10 @@
+[project]
+name = "inkgrid-shared"
+version = "2.0.0"
+description = "墨格 InkGrid 共享领域模型"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.12"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
