@@ -60,7 +60,16 @@ class SectionType(str, Enum):
     HEADING_3 = "heading_3"
     BODY_TEXT = "body_text"
     CAPTION = "caption"
+    TABLE_CONTENT = "table_content"
     REFERENCE = "reference"
+    # 遵义医科大学特有
+    COVER_TITLE = "cover_title"
+    COVER_INFO = "cover_info"
+    COVER_DEPT = "cover_dept"
+    TOC_HEADING = "toc_heading"
+    TOC_BODY = "toc_body"
+    THANKS_HEADING = "thanks_heading"
+    THANKS_BODY = "thanks_body"
     UNKNOWN = "unknown"
 
 
