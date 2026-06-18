@@ -1,12 +1,32 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+dist/
+build/
 .venv/
+
+# Node
 node_modules/
 dist/
+
+# IDE
+.idea/
+.vscode/
+
+# Env
 .env
+
+# Uploads
 uploads/
-*.log
+
+# Superpowers
+.superpowers/brainstorm/*/state/
+
+# OS
+.DS_Store
+Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
-.superpowers/
+*.log

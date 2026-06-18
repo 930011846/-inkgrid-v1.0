@@ -1,28 +1,29 @@
-.PHONY: install dev test lint gen-types clean
+.PHONY: install dev test lint clean gen-types
 
 install:
 	uv sync
-	cd packages/frontend && npm install
+	npm install
 
 dev:
-	@echo "Starting API..."
-	cd packages/backend && uv run uvicorn inkgrid_api.main:app --reload --port 8000 &
-	@echo "Starting Frontend..."
-	cd packages/frontend && npm run dev &
-	@echo "API: http://localhost:8000  Docs: http://localhost:8000/docs  Frontend: http://localhost:5173"
+	@echo "Starting API server..."
+	uv run uvicorn inkgrid_api.main:app --reload --port 8000 &
+	@echo "Starting Celery worker..."
+	uv run celery -A inkgrid_api.tasks.celery_app worker -l info &
+	@echo "Starting Frontend dev server..."
+	npm run dev
 
 test:
-	uv run pytest packages/shared-py/tests packages/engine/tests packages/backend/tests -v
-	cd packages/frontend && npx vitest run
+	uv run pytest -v
+	npm test
 
 lint:
 	uv run ruff check packages/
-	cd packages/frontend && npx eslint src/
+	npm run lint
 
 gen-types:
 	curl -s http://localhost:8000/openapi.json > packages/shared-types/openapi.yaml
-	cd packages/frontend && npx openapi-typescript ../shared-types/openapi.yaml -o src/types/api.ts
+	npx openapi-typescript packages/shared-types/openapi.yaml -o packages/frontend/src/types/api.ts
 
 clean:
-	Get-ChildItem -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-	Get-ChildItem -Recurse -Directory -Filter .pytest_cache | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+	rm -rf packages/frontend/dist packages/*/dist packages/*/build .venv
