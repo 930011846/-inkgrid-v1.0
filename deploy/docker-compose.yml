@@ -9,23 +9,14 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile.api
     ports: ["8000:8000"]
-    environment:
-      REDIS_URL: redis://redis:6379/0
-      UPLOAD_DIR: /data/uploads
-    volumes:
-      - uploads:/data/uploads
     depends_on: [redis]
+    environment:
+      REDIS_URL: "redis://redis:6379/0"
 
   worker:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.worker
-    environment:
-      REDIS_URL: redis://redis:6379/0
-      UPLOAD_DIR: /data/uploads
-    volumes:
-      - uploads:/data/uploads
     depends_on: [redis]
-
-volumes:
-  uploads:
+    environment:
+      REDIS_URL: "redis://redis:6379/0"
