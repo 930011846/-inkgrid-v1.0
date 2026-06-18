@@ -42,34 +42,56 @@ class Alignment(str, Enum):
     CENTER = "居中"
     RIGHT = "右对齐"
     JUSTIFY = "两端对齐"
+    DISTRIBUTED = "分散对齐"
 
     @classmethod
     def to_wd_align(cls, align: "Alignment") -> int:
-        mapping = {cls.LEFT: 0, cls.CENTER: 1, cls.RIGHT: 2, cls.JUSTIFY: 3}
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+        mapping = {
+            cls.LEFT: WD_ALIGN_PARAGRAPH.LEFT,
+            cls.CENTER: WD_ALIGN_PARAGRAPH.CENTER,
+            cls.RIGHT: WD_ALIGN_PARAGRAPH.RIGHT,
+            cls.JUSTIFY: WD_ALIGN_PARAGRAPH.JUSTIFY,
+            cls.DISTRIBUTED: WD_ALIGN_PARAGRAPH.DISTRIBUTE,
+        }
         return mapping[align]
 
 
 class SectionType(str, Enum):
+    # 封面
+    COVER_TITLE = "cover_title"
+    COVER_INFO = "cover_info"
+    COVER_DEPT = "cover_dept"
+    # 目录
+    TOC_BODY = "toc_body"
+    # 中文摘要
     PAPER_TITLE = "paper_title"
     AUTHOR_INFO = "author_info"
     ABSTRACT_HEADING = "abstract_heading"
     ABSTRACT_BODY = "abstract_body"
     KEYWORDS = "keywords"
+    # 英文摘要
+    ENGLISH_TITLE = "english_title"
+    ENGLISH_ABSTRACT_HEADING = "english_abstract_heading"
+    ENGLISH_ABSTRACT_BODY = "english_abstract_body"
+    ENGLISH_KEYWORDS = "english_keywords"
+    # 章级标题（前言/结论/参考文献/致谢 作为章节标题）
+    CHAPTER_HEADING = "chapter_heading"
+    # 正文层级标题
     HEADING_1 = "heading_1"
     HEADING_2 = "heading_2"
     HEADING_3 = "heading_3"
+    # 正文
     BODY_TEXT = "body_text"
     CAPTION = "caption"
     TABLE_CONTENT = "table_content"
+    # 参考文献
     REFERENCE = "reference"
-    # 遵义医科大学特有
-    COVER_TITLE = "cover_title"
-    COVER_INFO = "cover_info"
-    COVER_DEPT = "cover_dept"
-    TOC_HEADING = "toc_heading"
-    TOC_BODY = "toc_body"
+    REFERENCE_BODY = "reference_body"
+    # 致谢
     THANKS_HEADING = "thanks_heading"
     THANKS_BODY = "thanks_body"
+    # 其他
     UNKNOWN = "unknown"
 
 
