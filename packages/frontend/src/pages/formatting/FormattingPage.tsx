@@ -1,45 +1,47 @@
-import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import StepIndicator from "@/components/StepIndicator";
-import ProgressBar from "@/components/ProgressBar";
-import ProgressStages from "./ProgressStages";
-import { api, TaskStatus } from "@/api/endpoints";
+import { useState, useEffect, useRef } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import StepIndicator from '@/components/StepIndicator'
+import ProgressBar from '@/components/ProgressBar'
+import { fetchTaskStatus } from '@/api/endpoints'
 
 export default function FormattingPage() {
-  const { taskId } = useParams<{ taskId: string }>();
-  const navigate = useNavigate();
-  const [status, setStatus] = useState<TaskStatus | null>(null);
+  const { taskId } = useParams<{ taskId: string }>()
+  const navigate = useNavigate()
+  const [progress, setProgress] = useState(0)
+  const [stage, setStage] = useState('正在启动...')
+  const [error, setError] = useState('')
+  const pollRef = useRef<ReturnType<typeof setInterval>>()
 
   useEffect(() => {
-    if (!taskId) return;
-    const poll = setInterval(async () => {
+    if (!taskId) return
+    pollRef.current = setInterval(async () => {
       try {
-        const s = await api.getTaskStatus(taskId);
-        setStatus(s);
-        if (s.status === "completed") {
-          clearInterval(poll);
-          setTimeout(() => navigate(`/result/${taskId}`), 500);
-        }
-      } catch { /* ignore */ }
-    }, 1500);
-    return () => clearInterval(poll);
-  }, [taskId, navigate]);
+        const status = await fetchTaskStatus(taskId)
+        setProgress(status.progress)
+        if (status.progress < 30) setStage('\ud83d\udcd6 读取论文结构...')
+        else if (status.progress < 60) setStage('\ud83d\udd0d 分析段落并匹配规则...')
+        else if (status.progress < 90) setStage('\u2728 应用格式规范...')
+        else setStage('\ud83d\udcdd 生成差异报告...')
 
-  const stages = [
-    { label: "读取论文", done: (status?.progress ?? 0) >= 30, active: (status?.progress ?? 0) < 30 && status?.status === "processing" },
-    { label: "分析结构", done: (status?.progress ?? 0) >= 60, active: (status?.progress ?? 0) >= 30 && (status?.progress ?? 0) < 60 },
-    { label: "应用格式", done: (status?.progress ?? 0) >= 100, active: (status?.progress ?? 0) >= 60 && (status?.progress ?? 0) < 100 },
-  ];
+        if (status.state === 'completed') { clearInterval(pollRef.current); navigate(`/preview/${taskId}`) }
+        else if (status.state === 'failed') { clearInterval(pollRef.current); setError(status.error || '排版失败，请重试') }
+      } catch { /* ignore poll errors */ }
+    }, 1000)
+    return () => clearInterval(pollRef.current)
+  }, [taskId, navigate])
 
   return (
-    <div>
-      <StepIndicator current={3} />
-      <h2 className="text-2xl font-serif font-bold text-ink mb-2">正在排版</h2>
-      <p className="text-ink-muted mb-8">{status?.stage || "准备中..."}</p>
-      <div className="space-y-6">
-        <ProgressStages stages={stages} />
-        <ProgressBar progress={status?.progress ?? 0} />
-      </div>
+    <div className="max-w-md mx-auto px-6 py-10 text-center">
+      <StepIndicator current={2} />
+      <h1 className="text-[22px] font-bold mt-6 mb-2">正在排版...</h1>
+      <p className="text-ink-muted text-[15px] mb-8">{stage}</p>
+      <div className="mb-6"><ProgressBar progress={progress} /></div>
+      <p className="text-ink-soft text-[13px]">{progress}%</p>
+      {error && (
+        <div className="mt-6 p-4 bg-cinnabar-light rounded-card">
+          <p className="text-cinnabar text-[14px]">{error}</p>
+        </div>
+      )}
     </div>
-  );
+  )
 }

@@ -10,6 +10,6 @@ def test_inches_to_cm():
     assert abs(inches_to_cm(1.0) - 2.54) < 0.01
 
 def test_parse_line_spacing():
-    assert parse_line_spacing("1.5倍") == 1.5
-    assert parse_line_spacing("单倍") == 1.0
-    assert parse_line_spacing("双倍") == 2.0
+    assert parse_line_spacing("1.5\u500d") == 1.5
+    assert parse_line_spacing("\u5355\u500d") == 1.0
+    assert parse_line_spacing("\u53cc\u500d") == 2.0

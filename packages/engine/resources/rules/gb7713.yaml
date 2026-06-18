@@ -5,11 +5,11 @@ sections:
     description: "论文主标题"
     chinese_font: { name: "黑体", size: "二号", bold: true }
     western_font: { name: "Times New Roman", size: "二号", bold: true }
-    paragraph: { alignment: "居中", first_line_indent: "0字符" }
+    paragraph: { alignment: "居中", first_line_indent: "0字符", line_spacing: "1.5倍", space_before: "1行", space_after: "1行" }
   author_info:
-    description: "作者姓名与单位"
-    chinese_font: { name: "楷体", size: "四号", bold: false }
-    western_font: { name: "Times New Roman", size: "四号", bold: false }
+    description: "作者信息"
+    chinese_font: { name: "楷体", size: "四号" }
+    western_font: { name: "Times New Roman", size: "四号" }
     paragraph: { alignment: "居中" }
   abstract_heading:
     description: "摘要标题"
@@ -18,41 +18,46 @@ sections:
     paragraph: { alignment: "两端对齐" }
   abstract_body:
     description: "摘要正文"
-    chinese_font: { name: "宋体", size: "小四", bold: false }
-    western_font: { name: "Times New Roman", size: "小四", bold: false }
-    paragraph: { alignment: "两端对齐" }
+    chinese_font: { name: "宋体", size: "小四" }
+    western_font: { name: "Times New Roman", size: "小四" }
+    paragraph: { alignment: "两端对齐", first_line_indent: "2字符", line_spacing: "1.5倍" }
   keywords:
     description: "关键词"
-    chinese_font: { name: "黑体", size: "小四", bold: true }
-    western_font: { name: "Times New Roman", size: "小四", bold: true }
+    chinese_font: { name: "宋体", size: "小四" }
+    western_font: { name: "Times New Roman", size: "小四" }
     paragraph: { alignment: "两端对齐" }
   heading_1:
     description: "一级标题"
     chinese_font: { name: "黑体", size: "小三", bold: true }
     western_font: { name: "Times New Roman", size: "小三", bold: true }
-    paragraph: { alignment: "居中" }
+    paragraph: { alignment: "居中", space_before: "1行", space_after: "0.5行" }
   heading_2:
     description: "二级标题"
     chinese_font: { name: "黑体", size: "四号", bold: true }
     western_font: { name: "Times New Roman", size: "四号", bold: true }
-    paragraph: { alignment: "左对齐" }
+    paragraph: { alignment: "左对齐", space_before: "0.5行", space_after: "0.5行" }
   heading_3:
     description: "三级标题"
     chinese_font: { name: "黑体", size: "小四", bold: true }
     western_font: { name: "Times New Roman", size: "小四", bold: true }
-    paragraph: { alignment: "左对齐" }
+    paragraph: { alignment: "左对齐", space_before: "0.5行", space_after: "0行" }
   body_text:
-    description: "正文"
-    chinese_font: { name: "宋体", size: "小四", bold: false }
-    western_font: { name: "Times New Roman", size: "小四", bold: false }
+    description: "正文段落"
+    chinese_font: { name: "宋体", size: "小四" }
+    western_font: { name: "Times New Roman", size: "小四" }
     paragraph: { alignment: "两端对齐", first_line_indent: "2字符", line_spacing: "1.5倍" }
   caption:
     description: "图表标题"
-    chinese_font: { name: "宋体", size: "五号", bold: false }
-    western_font: { name: "Times New Roman", size: "五号", bold: false }
+    chinese_font: { name: "宋体", size: "五号" }
+    western_font: { name: "Times New Roman", size: "五号" }
+    paragraph: { alignment: "居中" }
+  table_content:
+    description: "表格内容"
+    chinese_font: { name: "宋体", size: "五号" }
+    western_font: { name: "Times New Roman", size: "五号" }
     paragraph: { alignment: "居中" }
   reference:
     description: "参考文献"
-    chinese_font: { name: "宋体", size: "小四", bold: false }
-    western_font: { name: "Times New Roman", size: "小四", bold: false }
-    paragraph: { alignment: "两端对齐" }
+    chinese_font: { name: "宋体", size: "小五" }
+    western_font: { name: "Times New Roman", size: "小五" }
+    paragraph: { alignment: "两端对齐", line_spacing: "1.5倍" }

@@ -1,7 +1,7 @@
-"""共享枚举定义"""
-from enum import StrEnum
+from enum import Enum
 
-class FontSize(StrEnum):
+
+class FontSize(str, Enum):
     CHU_HAO = "初号"
     XIAO_CHU = "小初"
     YI_HAO = "一号"
@@ -15,33 +15,68 @@ class FontSize(StrEnum):
     WU_HAO = "五号"
     XIAO_WU = "小五"
 
-class Alignment(StrEnum):
+    @classmethod
+    def from_pt(cls, pt: float) -> "FontSize":
+        mapping = {
+            42: cls.CHU_HAO, 36: cls.XIAO_CHU, 26: cls.YI_HAO,
+            24: cls.XIAO_YI, 22: cls.ER_HAO, 18: cls.XIAO_ER,
+            16: cls.SAN_HAO, 15: cls.XIAO_SAN, 14: cls.SI_HAO,
+            12: cls.XIAO_SI, 10.5: cls.WU_HAO, 9: cls.XIAO_WU,
+        }
+        closest = min(mapping.keys(), key=lambda k: abs(k - pt))
+        return mapping[closest]
+
+    @classmethod
+    def to_pt(cls, size: "FontSize") -> float:
+        mapping = {
+            cls.CHU_HAO: 42, cls.XIAO_CHU: 36, cls.YI_HAO: 26,
+            cls.XIAO_YI: 24, cls.ER_HAO: 22, cls.XIAO_ER: 18,
+            cls.SAN_HAO: 16, cls.XIAO_SAN: 15, cls.SI_HAO: 14,
+            cls.XIAO_SI: 12, cls.WU_HAO: 10.5, cls.XIAO_WU: 9,
+        }
+        return mapping[size]
+
+
+class Alignment(str, Enum):
     LEFT = "左对齐"
     CENTER = "居中"
     RIGHT = "右对齐"
     JUSTIFY = "两端对齐"
 
-class CheckStatus(StrEnum):
-    PASS = "pass"
-    WARN = "warn"
-    FAIL = "fail"
+    @classmethod
+    def to_wd_align(cls, align: "Alignment") -> int:
+        mapping = {cls.LEFT: 0, cls.CENTER: 1, cls.RIGHT: 2, cls.JUSTIFY: 3}
+        return mapping[align]
 
-class TaskState(StrEnum):
-    PENDING = "pending"
-    PROCESSING = "processing"
-    COMPLETED = "completed"
-    FAILED = "failed"
 
-class PaperSection(StrEnum):
+class SectionType(str, Enum):
     PAPER_TITLE = "paper_title"
     AUTHOR_INFO = "author_info"
     ABSTRACT_HEADING = "abstract_heading"
     ABSTRACT_BODY = "abstract_body"
     KEYWORDS = "keywords"
-    BODY_TEXT = "body_text"
     HEADING_1 = "heading_1"
     HEADING_2 = "heading_2"
     HEADING_3 = "heading_3"
+    BODY_TEXT = "body_text"
     CAPTION = "caption"
-    TABLE_CONTENT = "table_content"
     REFERENCE = "reference"
+    UNKNOWN = "unknown"
+
+
+class CheckStatus(str, Enum):
+    PASS = "pass"
+    WARN = "warn"
+    FAIL = "fail"
+
+
+class TaskStatus(str, Enum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class SchoolKey(str, Enum):
+    DEFAULT = "default"
+    ZUNYI = "zunyi"

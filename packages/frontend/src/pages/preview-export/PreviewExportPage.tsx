@@ -1,34 +1,43 @@
-import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import StepIndicator from "@/components/StepIndicator";
-import Button from "@/components/Button";
-import DiffPanel from "./DiffPanel";
-import { api } from "@/api/endpoints";
+import { useState, useEffect } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import StepIndicator from '@/components/StepIndicator'
+import Button from '@/components/Button'
+import DiffPanel from './DiffPanel'
+import ComplianceBadge from './ComplianceBadge'
+import { fetchTaskResult, downloadUrl } from '@/api/endpoints'
+
+interface ResultData { state: string; diff: any[]; check: any[] }
 
 export default function PreviewExportPage() {
-  const { taskId } = useParams<{ taskId: string }>();
-  const navigate = useNavigate();
-  const [diff, setDiff] = useState<any>(null);
+  const { taskId } = useParams<{ taskId: string }>()
+  const navigate = useNavigate()
+  const [result, setResult] = useState<ResultData | null>(null)
+  const [tab, setTab] = useState<'diff' | 'compliance'>('diff')
 
-  useEffect(() => {
-    if (taskId) api.getTaskDiff(taskId).then(setDiff).catch(() => {});
-  }, [taskId]);
+  useEffect(() => { if (taskId) fetchTaskResult(taskId).then(setResult) }, [taskId])
+
+  if (!result) return <div className="max-w-md mx-auto px-6 py-10 text-center text-ink-muted">加载中...</div>
 
   return (
-    <div>
-      <StepIndicator current={4} />
-      <h2 className="text-2xl font-serif font-bold text-ink mb-2">排版完成</h2>
-      <p className="text-ink-muted mb-8">格式已按标准应用，请预览并导出</p>
-
-      {diff?.changes && <DiffPanel title="格式变更" changes={diff.changes.slice(0, 5)} />}
-
-      <div className="flex gap-4 mt-8">
-        <Button variant="secondary" fullWidth onClick={() => taskId && window.open(api.getExportUrl(taskId, "docx"))}>导出 DOCX</Button>
-        <Button variant="secondary" fullWidth onClick={() => taskId && window.open(api.getExportUrl(taskId, "pdf"))}>导出 PDF</Button>
+    <div className="max-w-md mx-auto px-6 py-10">
+      <StepIndicator current={3} />
+      <h1 className="text-[22px] font-bold mt-6 mb-2">排版完成</h1>
+      <p className="text-ink-muted text-[15px] mb-6">格式已应用，查看变更并导出</p>
+      <div className="flex gap-0 mb-4 border-b border-[#E0D8C8]">
+        <button onClick={() => setTab('diff')}
+          className={`px-4 py-2 text-[14px] font-medium ${tab === 'diff' ? 'text-cinnabar border-b-2 border-cinnabar' : 'text-ink-muted'}`}>
+          格式变更
+        </button>
+        <button onClick={() => setTab('compliance')}
+          className={`px-4 py-2 text-[14px] font-medium ${tab === 'compliance' ? 'text-cinnabar border-b-2 border-cinnabar' : 'text-ink-muted'}`}>
+          合规检查
+        </button>
       </div>
-      <div className="text-center mt-6">
-        <button onClick={() => navigate("/select")} className="text-sm text-ink-muted hover:text-ink transition-colors">重新排版</button>
+      {tab === 'diff' ? <DiffPanel entries={result.diff} /> : <ComplianceBadge items={result.check} />}
+      <div className="mt-8 space-y-3">
+        <Button onClick={() => { if (taskId) window.location.href = downloadUrl(taskId) }} className="w-full">下载 DOCX</Button>
+        <Button variant="secondary" onClick={() => navigate('/')} className="w-full">重新排版</Button>
       </div>
     </div>
-  );
+  )
 }

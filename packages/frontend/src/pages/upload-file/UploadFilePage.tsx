@@ -1,51 +1,53 @@
-import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import StepIndicator from "@/components/StepIndicator";
-import Button from "@/components/Button";
-import { api } from "@/api/endpoints";
-import FileDropZone from "./FileDropZone";
-import { FileDoc, X } from "@phosphor-icons/react";
+import { useState, useRef } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
+import StepIndicator from '@/components/StepIndicator'
+import Button from '@/components/Button'
+import { uploadPaper } from '@/api/endpoints'
 
 export default function UploadFilePage() {
-  const location = useLocation();
-  const standard = (location.state as any)?.standard || "国标默认";
-  const [file, setFile] = useState<File | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const navigate = useNavigate();
+  const navigate = useNavigate()
+  const location = useLocation()
+  const school = (location.state as any)?.school || '国标默认'
+  const [file, setFile] = useState<File | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    if (f && f.name.endsWith('.docx')) { setFile(f); setError('') }
+    else { setError('请选择 .docx 格式的 Word 文档') }
+  }
 
   const handleUpload = async () => {
-    if (!file) return;
-    setUploading(true);
+    if (!file) return
+    setUploading(true)
     try {
-      const result = await api.uploadFile(file, standard);
-      navigate(`/formatting/${result.task_id}`);
-    } catch {
-      setUploading(false);
-    }
-  };
+      const { task_id } = await uploadPaper(file, school)
+      navigate(`/formatting/${task_id}`)
+    } catch { setError('上传失败，请重试') }
+    finally { setUploading(false) }
+  }
 
   return (
-    <div>
-      <StepIndicator current={2} />
-      <h2 className="text-2xl font-serif font-bold text-ink mb-2">上传论文文件</h2>
-      <p className="text-ink-muted mb-8">标准: {standard}</p>
-      {!file ? (
-        <FileDropZone onFile={setFile} />
-      ) : (
-        <div className="space-y-6">
-          <div className="card flex items-center gap-4">
-            <FileDoc size={28} className="text-ink-soft" />
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-ink truncate">{file.name}</p>
-              <p className="text-ink-muted text-sm">{(file.size / 1024 / 1024).toFixed(1)} MB</p>
-            </div>
-            <button onClick={() => setFile(null)} className="text-ink-muted hover:text-ink"><X size={20} /></button>
-          </div>
-          <Button fullWidth onClick={handleUpload} disabled={uploading}>
-            {uploading ? "上传中..." : "开始排版"}
-          </Button>
-        </div>
-      )}
+    <div className="max-w-md mx-auto px-6 py-10">
+      <StepIndicator current={1} />
+      <h1 className="text-[22px] font-bold mt-6 mb-2">上传论文</h1>
+      <p className="text-ink-muted text-[15px] mb-6">选择你的 Word 论文文件（.docx）</p>
+      <button onClick={() => inputRef.current?.click()}
+        className="w-full border-2 border-dashed border-[#E0D8C8] rounded-card p-8 text-center hover:bg-paper-warm transition-colors">
+        <div className="text-3xl mb-2">{'\ud83d\udcc4'}</div>
+        <p className="text-ink-soft font-medium">{file ? file.name : '点击选择 .docx 文件'}</p>
+        {file && <p className="text-ink-muted text-[13px] mt-1">{(file.size / 1024 / 1024).toFixed(1)} MB</p>}
+        <p className="text-ink-muted text-[13px] mt-2">支持 Word 论文文档</p>
+      </button>
+      <input ref={inputRef} type="file" accept=".docx" onChange={handleFileChange} className="hidden" />
+      {error && <p className="text-cinnabar text-[13px] mt-2">{error}</p>}
+      <div className="mt-8">
+        <Button disabled={!file || uploading} onClick={handleUpload} className="w-full">
+          {uploading ? '上传中...' : '开始排版 \u2192'}
+        </Button>
+      </div>
     </div>
-  );
+  )
 }

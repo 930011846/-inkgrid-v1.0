@@ -1,69 +1,76 @@
-"""共享领域模型"""
+from typing import Optional
 from pydantic import BaseModel, Field
-from inkgrid_shared.enums import FontSize, Alignment, CheckStatus, TaskState, PaperSection
+from .enums import FontSize, Alignment, SectionType, CheckStatus
+
 
 class FontSpec(BaseModel):
-    name: str = Field(default="宋体")
-    size: FontSize = Field(default=FontSize.XIAO_SI)
+    name: str
+    size: FontSize
     bold: bool = False
     italic: bool = False
 
+
 class ParagraphSpec(BaseModel):
-    alignment: Alignment = Field(default=Alignment.JUSTIFY)
-    first_line_indent: str = Field(default="2字符")
-    line_spacing: str = Field(default="1.5倍")
-    space_before: str = Field(default="0行")
-    space_after: str = Field(default="0行")
+    alignment: Alignment = Alignment.JUSTIFY
+    first_line_indent: str = "0字符"
+    line_spacing: str = "1.5倍"
+    space_before: str = "0行"
+    space_after: str = "0行"
+
 
 class SectionRule(BaseModel):
-    section: PaperSection
+    section_type: SectionType
+    chinese_font: FontSpec
+    western_font: FontSpec
+    paragraph: ParagraphSpec
     description: str = ""
-    chinese_font: FontSpec = Field(default_factory=FontSpec)
-    western_font: FontSpec = Field(default_factory=FontSpec)
-    paragraph: ParagraphSpec = Field(default_factory=ParagraphSpec)
 
-class FormatRule(BaseModel):
+
+class FormatRules(BaseModel):
     school: str
-    source: str = ""
-    sections: dict[PaperSection, SectionRule] = Field(default_factory=dict)
+    source: str
+    rules: dict[SectionType, SectionRule] = Field(default_factory=dict)
 
-class SectionInfo(BaseModel):
-    section: PaperSection
-    text_preview: str = ""
-    current_font: FontSpec | None = None
-    current_paragraph: ParagraphSpec | None = None
+
+class PaperSection(BaseModel):
+    section_type: SectionType
+    text: str
+    raw_xml: str
+    page_number: int
+    paragraph_index: int
+    current_font: Optional[FontSpec] = None
+    current_paragraph: Optional[ParagraphSpec] = None
+
 
 class Paper(BaseModel):
-    filename: str = ""
-    sections: list[SectionInfo] = Field(default_factory=list)
+    filename: str
     page_count: int = 0
     word_count: int = 0
+    sections: list[PaperSection] = Field(default_factory=list)
+    detected_school: Optional[str] = None
 
-class DiffEntry(BaseModel):
-    section: PaperSection
+
+class DiffItem(BaseModel):
+    section_type: SectionType
     field: str
     before: str
     after: str
 
+
 class DiffResult(BaseModel):
-    entries: list[DiffEntry] = Field(default_factory=list)
+    items: list[DiffItem] = Field(default_factory=list)
+    total_changes: int = 0
+    post_processing_hints: list[str] = Field(default_factory=list)
+
 
 class CheckItem(BaseModel):
-    section: PaperSection
-    rule: str
-    status: CheckStatus = CheckStatus.PASS
-    message: str = ""
+    name: str
+    status: CheckStatus
+    message: str
+
 
 class CheckResult(BaseModel):
     items: list[CheckItem] = Field(default_factory=list)
-    pass_count: int = 0
-    warn_count: int = 0
-    fail_count: int = 0
-
-class FormatTask(BaseModel):
-    task_id: str
-    state: TaskState = TaskState.PENDING
-    progress: int = Field(default=0, ge=0, le=100)
-    diff: DiffResult = Field(default_factory=DiffResult)
-    check: CheckResult = Field(default_factory=CheckResult)
-    error: str = ""
+    passed: int = 0
+    warned: int = 0
+    failed: int = 0

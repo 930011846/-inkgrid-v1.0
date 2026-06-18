@@ -1,0 +1,61 @@
+"""规则加载器"""
+import yaml
+from pathlib import Path
+from inkgrid_shared.enums import FontSize, Alignment, SectionType
+from inkgrid_shared.models import FontSpec, ParagraphSpec, SectionRule, FormatRules
+
+RULES_DIR = Path(__file__).parent.parent.parent / 'resources' / 'rules'
+
+SCHOOL_RULE_MAP: dict[str, str] = {
+    '国标默认': 'gb7713.yaml', 'gb7713': 'gb7713.yaml', 'default': 'gb7713.yaml',
+    '遵义医科大学': 'zunyi.yaml', 'zunyi': 'zunyi.yaml',
+}
+
+
+def load_format_rule(school: str) -> FormatRules:
+    filename = SCHOOL_RULE_MAP.get(school, 'gb7713.yaml')
+    path = RULES_DIR / filename
+    if not path.exists():
+        path = RULES_DIR / 'gb7713.yaml'
+    with open(path, encoding='utf-8') as f:
+        data = yaml.safe_load(f)
+    rules = FormatRules(school=data.get('school', school), source=data.get('source', ''))
+    for key, raw in data.get('sections', {}).items():
+        try:
+            section_key = SectionType(key)
+        except ValueError:
+            continue
+        cf = raw.get('chinese_font', {})
+        chinese_font = FontSpec(
+            name=cf.get('name', '宋体'),
+            size=FontSize(cf.get('size', '小四')),
+            bold=cf.get('bold', False),
+            italic=cf.get('italic', False),
+        )
+        wf = raw.get('western_font', raw.get('chinese_font', {}))
+        western_font = FontSpec(
+            name=wf.get('name', 'Times New Roman'),
+            size=FontSize(wf.get('size', '小四')),
+            bold=wf.get('bold', False),
+            italic=wf.get('italic', False),
+        )
+        pg = raw.get('paragraph', {})
+        paragraph = ParagraphSpec(
+            alignment=Alignment(pg.get('alignment', '两端对齐')),
+            first_line_indent=pg.get('first_line_indent', '2字符'),
+            line_spacing=pg.get('line_spacing', '1.5倍'),
+            space_before=pg.get('space_before', '0行'),
+            space_after=pg.get('space_after', '0行'),
+        )
+        rules.rules[section_key] = SectionRule(
+            section_type=section_key,
+            description=raw.get('description', ''),
+            chinese_font=chinese_font,
+            western_font=western_font,
+            paragraph=paragraph,
+        )
+    return rules
+
+
+def get_school_list() -> list[str]:
+    return list(SCHOOL_RULE_MAP.keys())
