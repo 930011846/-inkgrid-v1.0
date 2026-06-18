@@ -10,6 +10,8 @@ dependencies = [
     "celery[redis]>=5.5",
     "redis>=5.3",
     "python-multipart>=0.0.20",
+    "websockets>=14",
+    "httptools>=0.6",
 ]
 
 [build-system]

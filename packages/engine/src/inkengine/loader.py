@@ -4,9 +4,26 @@ from pathlib import Path
 from inkgrid_shared.enums import FontSize, Alignment, SectionType
 from inkgrid_shared.models import FontSpec, ParagraphSpec, SectionRule, FormatRules
 
-RULES_DIR = Path(__file__).parent.parent.parent / 'resources' / 'rules'
+# 使用 __file__ 的绝对路径推算 resources/rules 目录
+# __file__ = packages/engine/src/inkengine/loader.py
+# .parent = src/inkengine → .parent.parent.parent = packages/engine/
+_RULES_DIR = Path(__file__).resolve().parent.parent.parent / "resources" / "rules"
 
-# 学校名称映射: 支持中文名和英文键
+# 备选: 若上述路径不存，尝试从工作目录推算
+if not _RULES_DIR.exists():
+    _RULES_DIR = Path.cwd() / "packages" / "engine" / "resources" / "rules"
+if not _RULES_DIR.exists():
+    # 最后兜底: 从 PYTHONPATH 查找
+    import os
+    for base in os.environ.get("PYTHONPATH", "").split(os.pathsep):
+        candidate = Path(base).parent.parent / "resources" / "rules"
+        if candidate.exists():
+            _RULES_DIR = candidate.resolve()
+            break
+
+RULES_DIR = _RULES_DIR
+
+# 学校名称映射
 SCHOOL_NAME_MAP: dict[str, str] = {
     "国标默认": "gb7713.yaml",
     "gb7713": "gb7713.yaml",
@@ -15,7 +32,6 @@ SCHOOL_NAME_MAP: dict[str, str] = {
     "zunyi": "zunyi.yaml",
 }
 
-# 去重的展示名称列表
 DISPLAY_SCHOOLS = ["国标默认", "遵义医科大学"]
 
 
@@ -25,6 +41,13 @@ def load_format_rule(school: str) -> FormatRules:
     path = RULES_DIR / filename
     if not path.exists():
         path = RULES_DIR / "gb7713.yaml"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"规则文件不存在: {path}\n"
+            f"已检查目录: {RULES_DIR}\n"
+            f"当前工作目录: {Path.cwd()}"
+        )
+
     with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
