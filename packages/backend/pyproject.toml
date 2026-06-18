@@ -1,0 +1,22 @@
+[project]
+name = "inkgrid-api"
+version = "2.0.0"
+description = "墨格 InkGrid API 服务"
+requires-python = ">=3.12"
+dependencies = [
+    "inkgrid-shared",
+    "inkengine",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "celery>=5.3",
+    "redis>=5.0",
+    "python-multipart>=0.0.9",
+    "aiofiles>=23.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/inkgrid_api"]
