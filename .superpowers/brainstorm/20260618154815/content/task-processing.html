@@ -1,0 +1,28 @@
+<div class="section">
+  <h3>Python 引擎方案</h3>
+  <p>排版核心基于 python-docx + 可选 AI 增强（DeepSeek API）</p>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="celery" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Celery + Redis 异步任务 (推荐)</h3>
+      <p>上传后立即返回 task_id，后台队列处理排版任务。支持进度查询、重试、并发控制。适合大文件处理。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="sync" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>同步处理</h3>
+      <p>请求内直接排版返回结果。简单但大文件会超时，体验差。仅适合 MVP 快速验证。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="bg-tasks" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>FastAPI BackgroundTasks</h3>
+      <p>FastAPI 内置后台任务，轻量级。不需要额外中间件，但不可靠（进程崩溃丢失任务）。</p>
+    </div>
+  </div>
+</div>

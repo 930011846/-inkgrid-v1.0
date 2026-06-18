@@ -1,0 +1,44 @@
+<h2>📁 项目目录结构</h2>
+<p class="subtitle">模块化 Monorepo — 三个独立包，共享类型层</p>
+
+<pre style="background:var(--paper-warm);padding:16px;border-radius:8px;font-size:12px;line-height:1.6;overflow-x:auto;font-family:'Cascadia Code',Consolas,monospace;">
+墨格inkgrid/
+├── packages/
+│   ├── engine/              ← Python 排版引擎 (纯逻辑，零依赖 FastAPI)
+│   │   ├── inkengine/
+│   │   │   ├── rules/        ← 格式规则库 (YAML 配置)
+│   │   │   │   ├── gb7713.yaml     国标默认
+│   │   │   │   └── zunyi.yaml      遵义医科大学
+│   │   │   ├── parser/       ← 文档解析器
+│   │   │   ├── formatter/    ← 格式应用器
+│   │   │   ├── diff/         ← 排版前后对比
+│   │   │   ├── checker/      ← 合规检查
+│   │   │   └── models.py     ← 数据模型 (Section, Rule, FormatResult)
+│   │   ├── tests/
+│   │   └── pyproject.toml
+│   │
+│   ├── backend/              ← FastAPI 服务层
+│   │   ├── app/
+│   │   │   ├── api/          ← REST 路由
+│   │   │   ├── tasks/        ← Celery 任务
+│   │   │   ├── services/     ← 业务逻辑
+│   │   │   └── main.py
+│   │   ├── tests/
+│   │   └── pyproject.toml
+│   │
+│   ├── frontend/             ← React SPA
+│   │   ├── src/
+│   │   │   ├── pages/        ← 4步流程页面
+│   │   │   ├── components/   ← 通用组件
+│   │   │   ├── hooks/        ← 自定义 hooks
+│   │   │   └── styles/       ← Tailwind + 品牌设计 token
+│   │   ├── tests/
+│   │   └── package.json
+│   │
+│   └── shared/               ← 前后端共享类型
+│       └── types.ts           ← Paper, FormatRule, TaskStatus...
+│
+├── docker-compose.yml        ← 一键启动 (API + Redis + Worker)
+├── Makefile
+└── README.md
+</pre>

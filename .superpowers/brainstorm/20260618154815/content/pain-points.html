@@ -1,0 +1,35 @@
+<h2>当前版本你最不满意的是什么？</h2>
+<p class="subtitle">多选，帮我理解你的核心痛点</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="code-quality" onclick="toggleSelect(this)">
+    <div class="content">
+      <h3>代码质量差 / 结构混乱</h3>
+      <p>app.py 单体 45KB，逻辑纠缠，改一处怕坏十处</p>
+    </div>
+  </div>
+  <div class="option" data-choice="format-wrong" onclick="toggleSelect(this)">
+    <div class="content">
+      <h3>排版效果不准 / 规则混乱</h3>
+      <p>rule_engine 和 analyzer 重复定义规则，格式应用不一致</p>
+    </div>
+  </div>
+  <div class="option" data-choice="no-test" onclick="toggleSelect(this)">
+    <div class="content">
+      <h3>没有测试 / 改不动</h3>
+      <p>完全没有测试，重构时无法验证不破坏现有功能</p>
+    </div>
+  </div>
+  <div class="option" data-choice="ux-bad" onclick="toggleSelect(this)">
+    <div class="content">
+      <h3>用户体验差</h3>
+      <p>Flask 模板渲染、页面跳转体验老旧，无实时反馈</p>
+    </div>
+  </div>
+  <div class="option" data-choice="not-modular" onclick="toggleSelect(this)">
+    <div class="content">
+      <h3>不可扩展 / 加规则困难</h3>
+      <p>新增学校格式标准需改多处代码，缺乏可配置化设计</p>
+    </div>
+  </div>
+</div>

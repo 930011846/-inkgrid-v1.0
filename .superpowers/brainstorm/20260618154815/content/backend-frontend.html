@@ -1,0 +1,43 @@
+<h2>🔌 后端分层 + 🎨 前端结构</h2>
+
+<div class="section">
+<h3>Backend 分层 (FastAPI)</h3>
+<pre style="background:var(--paper-warm);padding:10px;border-radius:8px;font-size:11px;line-height:1.4;">
+api/v1/upload.py      ← 薄层：接收文件, 校验参数, 调 service
+    ↓
+services/format.py    ← 编排：调 engine 解析 → 应用格式 → 生成结果
+    ↓
+tasks/format.py       ← Celery 任务：异步执行 + 进度回调
+    ↓
+core/deps.py          ← 依赖注入：get_engine(), get_redis()
+</pre>
+
+<h3>API 模型 vs 领域模型隔离 [你的第4点]</h3>
+<pre style="background:var(--paper-warm);padding:10px;border-radius:8px;font-size:11px;line-height:1.4;">
+schemas/paper.py      ← Pydantic DTO (仅 API 层可见)
+  UploadRequest / FormatResponse / TaskStatusResponse
+    ↓ 转换
+shared-py/models/     ← 领域模型 (engine + backend 共用)
+  Paper / Section / FormatRule / DiffResult
+</pre>
+</div>
+
+<div class="section">
+<h3>Frontend 结构 [你的第5点]</h3>
+<pre style="background:var(--paper-warm);padding:10px;border-radius:8px;font-size:11px;line-height:1.4;">
+api/client.ts          ← 网络层：axios 封装, 拦截器, 错误处理
+api/endpoints.ts       ← API 端点定义 (类型安全)
+    ↓
+pages/select-standard/
+  SelectStandardPage.tsx   ← 页面组件
+  StandardCard.tsx         ← 就近组件 (不离散)
+  useStandards.ts          ← 就近 hook
+pages/preview-export/
+  PreviewExportPage.tsx
+  DiffPanel.tsx            ← 就近
+  ComplianceBadge.tsx      ← 就近
+components/            ← 仅放跨页面共享组件
+  Button.tsx / Card.tsx / ProgressBar.tsx
+types/                 ← openapi-typescript 自动生成
+</pre>
+</div>

@@ -1,0 +1,54 @@
+<h2>🔄 类型同步 + ⚡ 工作区配置</h2>
+
+<div class="section">
+<h3>单一源类型生成 [你的第2点]</h3>
+<pre style="background:var(--paper-warm);padding:12px;border-radius:8px;font-size:11px;line-height:1.4;">
+FastAPI (Pydantic schemas)
+    │  GET /openapi.json 自动导出
+    ▼
+packages/shared-types/openapi.yaml
+    │  openapi-typescript 自动生成
+    ▼
+packages/frontend/src/types/api.ts  ← 类型安全的 API client
+    │
+    │  例如: type FormatResponse = { task_id: string; status: "pending" | ... }
+    │
+    ▼
+pages/*/  使用时直接 import { FormatResponse } from '@/types/api'
+                   完全类型安全，零手动同步
+</pre>
+</div>
+
+<div class="section">
+<h3>工作区统一管理 [你的第6点]</h3>
+<pre style="background:var(--paper-warm);padding:12px;border-radius:8px;font-size:11px;line-height:1.4;">
+根目录 pyproject.toml (uv workspaces):
+  [tool.uv.workspace]
+  members = ["packages/shared-py", "packages/engine", "packages/backend"]
+  → uv sync 一键安装全部 Python 依赖
+
+根目录 Makefile:
+  make install    → uv sync + npm install    (安装全部依赖)
+  make dev        → 启动 API + Worker + Frontend dev server
+  make test       → pytest + vitest
+  make lint       → ruff check + eslint
+  make gen-types  → 导出 OpenAPI → 生成前端类型
+
+deploy/ 目录:
+  docker-compose.yml  → api + worker + redis (一键部署)
+</pre>
+</div>
+
+<div class="mockup">
+  <div class="mockup-header">一个命令启动全部</div>
+  <div class="mockup-body">
+    <code style="font-size:13px;">
+    $ make dev<br>
+    ✅ API Server    → http://localhost:8000<br>
+    ✅ Celery Worker → 就绪<br>
+    ✅ Frontend      → http://localhost:5173<br>
+    ✅ Redis         → localhost:6379<br>
+    ✅ OpenAPI Docs  → http://localhost:8000/docs
+    </code>
+  </div>
+</div>

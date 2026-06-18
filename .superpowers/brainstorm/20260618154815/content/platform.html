@@ -1,0 +1,26 @@
+<h2>重构后你想先做哪个平台？</h2>
+<p class="subtitle">考虑目标用户的使用场景和开发效率</p>
+
+<div class="options">
+  <div class="option" data-choice="web" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Web 应用优先</h3>
+      <p>浏览器端 SPA（React/Vue），学生上传统一处理。开发快、迭代方便、桌面端体验好。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="mobile" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Android 移动端优先</h3>
+      <p>React Native + Expo，原生体验。符合 PRODUCT.md 愿景，学生手机操作更方便。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="both" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Web + API 双通道</h3>
+      <p>先构建 Web 前端 + REST API，API 后续同时服务于 React Native 移动端。渐进式交付。</p>
+    </div>
+  </div>
+</div>

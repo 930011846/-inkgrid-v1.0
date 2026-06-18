@@ -1,0 +1,71 @@
+<h2>📁 优化后的目录结构</h2>
+<p class="subtitle">融入你的全部6点建议，逐条对照</p>
+
+<pre style="background:var(--paper-warm);padding:16px;border-radius:8px;font-size:11px;line-height:1.5;overflow-x:auto;font-family:'Cascadia Code',Consolas,monospace;">
+墨格inkgrid/
+├── packages/
+│   ├── shared-py/                  ← [1] Python 公共包 (pydantic 领域模型)
+│   │   ├── src/inkgrid_shared/
+│   │   │   ├── models/             ← Paper, Section, FormatRule, DiffResult
+│   │   │   ├── enums/              ← FontSize, Alignment, CheckStatus
+│   │   │   ├── utils/              ← 基础工具 (字号映射、单位转换…)
+│   │   │   └── py.typed
+│   │   ├── tests/
+│   │   └── pyproject.toml
+│   │
+│   ├── engine/                     ← [3] 排版引擎 (源码与资源分离)
+│   │   ├── src/inkengine/          ← src 布局，符合 Python 打包规范
+│   │   │   ├── parser/             ← docx 文档解析 → 领域模型
+│   │   │   ├── formatter/          ← 格式应用器 (依赖 shared-py 模型)
+│   │   │   ├── diff/               ← 排版前后差异对比
+│   │   │   └── checker/            ← 合规检查器
+│   │   ├── resources/              ← 资源与源码分离
+│   │   │   └── rules/              ← YAML 格式规则库
+│   │   │       ├── gb7713.yaml
+│   │   │       └── zunyi.yaml
+│   │   ├── tests/
+│   │   └── pyproject.toml
+│   │
+│   ├── backend/                    ← [4] FastAPI 服务 (分层隔离)
+│   │   ├── src/inkgrid_api/
+│   │   │   ├── api/                ← routes (薄层，仅参数校验+调用 service)
+│   │   │   │   └── v1/
+│   │   │   ├── schemas/            ← API 模型 (request/response DTO)
+│   │   │   ├── services/           ← 业务逻辑 (编排 engine 调用)
+│   │   │   ├── tasks/              ← Celery 异步任务
+│   │   │   ├── core/               ← 配置/依赖注入/中间件
+│   │   │   └── main.py
+│   │   ├── tests/
+│   │   └── pyproject.toml
+│   │
+│   ├── frontend/                   ← [5] React SPA (网络层+就近原则)
+│   │   ├── src/
+│   │   │   ├── api/                ← 网络层 (axios 封装，API client)
+│   │   │   ├── pages/              ← 页面 (每页一个目录，组件就近)
+│   │   │   │   ├── select-standard/
+│   │   │   │   ├── upload-file/
+│   │   │   │   ├── formatting/
+│   │   │   │   └── preview-export/
+│   │   │   ├── components/         ← 跨页面共享组件 (Button, Card…)
+│   │   │   ├── hooks/              ← 自定义 hooks
+│   │   │   ├── styles/             ← Tailwind + 品牌 tokens
+│   │   │   └── types/              ← [2] 从 OpenAPI 自动生成的 TS 类型
+│   │   ├── tests/
+│   │   └── package.json
+│   │
+│   └── shared-types/              ← [2] 单一源：OpenAPI spec
+│       └── openapi.yaml            ← FastAPI 自动导出 → 前端生成 TS 类型
+│
+├── deploy/                        ← [6] 部署配置收纳
+│   ├── docker-compose.yml
+│   ├── Dockerfile.api
+│   └── Dockerfile.worker
+│
+├── .github/                        ← CI 配置
+├── pyproject.toml                  ← [6] 工作区统一管理 (uv workspaces)
+├── .editorconfig                   ← [6] 统一代码规范
+├── ruff.toml                       ← Python lint
+├── eslint.config.mjs               ← JS/TS lint
+├── Makefile                        ← 常用命令入口
+└── README.md
+</pre>

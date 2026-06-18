@@ -1,0 +1,26 @@
+<h2>整体架构方案对比</h2>
+<p class="subtitle">三种方式重构墨格 InkGrid，各有取舍</p>
+
+<div class="options">
+  <div class="option" data-choice="modular-monorepo" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>模块化 Monorepo (推荐)</h3>
+      <p>清晰分层：engine（纯排版引擎）→ backend（FastAPI）→ frontend（React）。共享类型定义，各自独立可测。一个仓库、一条命令启动全部。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="layered-monolith" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>分层单体应用</h3>
+      <p>单个 FastAPI 项目内部分 routes / services / engine 目录分层。部署最简单，但模块边界靠规范约束，容易再次腐化。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="microservices" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>微服务拆分</h3>
+      <p>独立服务：API 网关 + 排版引擎 + 规则服务。最灵活但 MVP 阶段过度设计，运维成本高。</p>
+    </div>
+  </div>
+</div>

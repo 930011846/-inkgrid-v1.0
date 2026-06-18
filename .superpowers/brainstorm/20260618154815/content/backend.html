@@ -1,0 +1,26 @@
+<h2>后端架构方案</h2>
+<p class="subtitle">排版核心依赖 python-docx（Word 文档处理），后端需承载 Python 引擎</p>
+
+<div class="options">
+  <div class="option" data-choice="fastapi" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>FastAPI (推荐)</h3>
+      <p>Python 异步框架，原生 OpenAPI 文档，类型安全。排版引擎直接集成，零桥接开销。适合 API-first 架构。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="express" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Express + Python 子进程</h3>
+      <p>Node.js Express 做业务层，通过子进程调用 Python 排版脚本。前后端同语言，但进程间通信有开销。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="next-api" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Next.js API Routes + Python 微服务</h3>
+      <p>Next.js 全栈，Python 排版引擎作为独立微服务。前后端同仓库但部署复杂度高。</p>
+    </div>
+  </div>
+</div>

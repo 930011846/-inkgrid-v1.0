@@ -1,0 +1,26 @@
+<h2>排版任务处理方式</h2>
+<p class="subtitle">论文排版可能需要 10-60 秒，处理方式直接影响用户体验</p>
+
+<div class="options">
+  <div class="option" data-choice="celery" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Celery + Redis 异步队列 (推荐)</h3>
+      <p>上传后立即返回 task_id，后台处理。支持进度查询、重试、并发。大文件不阻塞。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="bg" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>FastAPI BackgroundTasks</h3>
+      <p>轻量后台任务，无需额外中间件。但进程崩溃会丢失任务，适合快速原型。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="sync" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>同步处理</h3>
+      <p>请求内直接排版返回。最简单但对大文件容易超时，仅适合 MVP 演示。</p>
+    </div>
+  </div>
+</div>

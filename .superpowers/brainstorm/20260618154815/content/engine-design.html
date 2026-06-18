@@ -1,0 +1,45 @@
+<h2>⚙️ 排版引擎设计 (Engine)</h2>
+<p class="subtitle">核心原则：规则外置、解析-应用分离、纯函数可测</p>
+
+<div class="section">
+<h3>数据流</h3>
+<pre style="background:var(--paper-warm);padding:12px;border-radius:8px;font-size:12px;line-height:1.6;">
+docx文件 → Parser → Paper(领域模型) → Formatter → Paper(已排版) → docx文件
+                ↑                        ↑
+          resources/rules/*.yaml    engine/checker → DiffResult
+</pre>
+</div>
+
+<div class="section">
+<h3>YAML 规则示例</h3>
+<pre style="background:var(--paper-warm);padding:12px;border-radius:8px;font-size:11px;line-height:1.4;">
+# resources/rules/gb7713.yaml
+school: "国标默认"
+source: "GB/T 7713.1-2006"
+
+paper_title:
+  chinese_font: { name: "黑体", size: "二号", bold: true }
+  western_font: { name: "Times New Roman", size: "二号", bold: true }
+  paragraph: { alignment: "居中", first_line_indent: "0字符" }
+
+abstract_heading:
+  chinese_font: { name: "黑体", size: "小四", bold: true }
+  paragraph: { alignment: "两端对齐" }
+
+body_text:
+  chinese_font: { name: "宋体", size: "小四" }
+  paragraph: { first_line_indent: "2字符", line_spacing: "1.5倍" }
+</pre>
+</div>
+
+<div class="pros-cons">
+  <div class="pros">
+    <h4>与旧版对比：改进点</h4>
+    <ul>
+      <li>规则 YAML 外置 → 加学校只需加一个 yaml 文件</li>
+      <li>Parser / Formatter 分离 → 各自独立可测</li>
+      <li>依赖 shared-py 模型 → 不重复定义 Section、Rule</li>
+      <li>src 布局 + pyproject.toml → 标准 pip install -e 可安装</li>
+    </ul>
+  </div>
+</div>
