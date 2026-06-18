@@ -1,4 +1,4 @@
-interface CheckItem { section: string; rule: string; status: string; message: string }
+interface CheckItem { name: string; status: string; message: string }
 
 export default function ComplianceBadge({ items }: { items: CheckItem[] }) {
   const passes = items.filter(i => i.status === 'pass').length
