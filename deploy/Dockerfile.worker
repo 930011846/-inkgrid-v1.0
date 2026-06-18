@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY pyproject.toml .
+COPY packages/shared-py packages/shared-py
+COPY packages/engine packages/engine
+COPY packages/backend packages/backend
+RUN pip install uv && uv sync --no-dev
+CMD ["uv", "run", "celery", "-A", "inkgrid_api.core.celery_app", "worker", "--loglevel=info"]
